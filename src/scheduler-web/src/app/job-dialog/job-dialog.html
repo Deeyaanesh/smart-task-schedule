@@ -1,0 +1,49 @@
+<dialog #dialog aria-labelledby="job-dialog-title">
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <header>
+      <h2 id="job-dialog-title">{{ editing() ? 'Edit job' : 'Add job' }}</h2>
+      <button type="button" class="icon" aria-label="Close" (click)="close()">
+        <app-icon name="close" />
+      </button>
+    </header>
+    <div class="fields">
+      <div>
+        <label for="job-name">Name</label>
+        <input
+          id="job-name"
+          formControlName="name"
+          autocomplete="off"
+          autofocus
+          [attr.aria-invalid]="showError('name')"
+          [attr.aria-describedby]="showError('name') ? 'job-name-error' : null"
+        />
+        @if (showError('name')) {
+          <p class="error" id="job-name-error">Enter a name of up to 40 characters.</p>
+        }
+      </div>
+      @for (field of numberFields; track field.key) {
+        <div>
+          <label [attr.for]="'job-' + field.key">{{ field.label }}</label>
+          <input
+            [id]="'job-' + field.key"
+            type="number"
+            inputmode="numeric"
+            step="1"
+            [formControlName]="field.key"
+            [attr.aria-invalid]="showError(field.key)"
+            [attr.aria-describedby]="showError(field.key) ? 'job-' + field.key + '-error' : null"
+          />
+          @if (showError(field.key)) {
+            <p class="error" [id]="'job-' + field.key + '-error'">
+              Enter a whole number from {{ field.min }} to 10,000.
+            </p>
+          }
+        </div>
+      }
+    </div>
+    <footer>
+      <button type="button" (click)="close()">Cancel</button>
+      <button type="submit" class="primary">{{ editing() ? 'Save changes' : 'Add job' }}</button>
+    </footer>
+  </form>
+</dialog>

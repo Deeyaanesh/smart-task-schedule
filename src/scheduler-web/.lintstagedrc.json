@@ -1,0 +1,4 @@
+{
+  "*.{ts,html,json}": "eslint --max-warnings 0 --no-warn-ignored",
+  "*.{css,scss}": "stylelint --max-warnings 0"
+}

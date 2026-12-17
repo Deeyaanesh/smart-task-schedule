@@ -1,0 +1,46 @@
+{
+  "name": "scheduler-web",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "npm run lint:code && npm run lint:styles",
+    "lint:code": "eslint . --max-warnings 0",
+    "lint:styles": "stylelint \"src/**/*.{css,scss}\" --max-warnings 0",
+    "prepare": "cd ../.. && husky src/scheduler-web/.husky"
+  },
+  "private": true,
+  "packageManager": "npm@11.4.1",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.3",
+    "@fontsource-variable/inter": "^5.3.2",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
+    "@eslint/json": "^2.1.2",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.17.0",
+    "husky": "^9.1.7",
+    "jsdom": "^31.0.0",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.8.1",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.0.0"
+  }
+}

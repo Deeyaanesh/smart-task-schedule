@@ -1,0 +1,23 @@
+# Installed packages and build output
+node_modules/
+dist/
+.angular/
+coverage/
+bin/
+obj/
+
+# Editors and local tools
+.vs/
+.idea/
+*.user
+.claude/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# System files
+.DS_Store
+Thumbs.db

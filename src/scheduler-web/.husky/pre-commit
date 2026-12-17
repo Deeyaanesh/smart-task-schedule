@@ -1,0 +1,2 @@
+cd src/scheduler-web
+npx lint-staged

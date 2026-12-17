@@ -1,0 +1,79 @@
+<div class="chart">
+  <div class="labels" aria-hidden="true">
+    @for (row of rows(); track row.job.id) {
+      <div [style.height.px]="rowHeight" [title]="row.job.name">
+        <span>{{ row.job.name }}</span>
+      </div>
+    }
+  </div>
+  <svg width="100%" [attr.height]="height()" aria-hidden="true">
+    @for (tick of ticks(); track tick) {
+      <line
+        class="grid"
+        [attr.x1]="percent(tick)"
+        [attr.x2]="percent(tick)"
+        y1="0"
+        [attr.y2]="bodyHeight()"
+      />
+      <text
+        class="tick"
+        [attr.x]="percent(tick)"
+        [attr.y]="bodyHeight() + 20"
+        [attr.text-anchor]="$first ? 'start' : $last ? 'end' : 'middle'"
+      >
+        {{ tick }}
+      </text>
+    }
+    @for (row of rows(); track row.job.id) {
+      <g [style.--job]="row.color">
+        <rect
+          class="wait"
+          [attr.x]="percent(row.job.arrival)"
+          [attr.y]="row.y + 18"
+          [attr.width]="elapsed(row.job.arrival, row.finish)"
+          height="4"
+        />
+        @for (segment of row.segments; track segment.start) {
+          <rect
+            class="planned"
+            [attr.x]="percent(segment.start)"
+            [attr.y]="row.y + 8"
+            [attr.width]="percent(segment.end - segment.start)"
+            height="24"
+            rx="3"
+          >
+            <title>
+              {{ row.job.name }}: ticks {{ segment.start }} to {{ segment.end }}, worker
+              {{ segment.worker + 1 }}
+            </title>
+          </rect>
+          <rect
+            class="run"
+            [attr.x]="percent(segment.start)"
+            [attr.y]="row.y + 8"
+            [attr.width]="elapsed(segment.start, segment.end)"
+            height="24"
+            rx="3"
+          />
+        }
+      </g>
+    }
+    <line
+      class="playhead"
+      [attr.x1]="percent(tick())"
+      [attr.x2]="percent(tick())"
+      y1="0"
+      [attr.y2]="bodyHeight()"
+    />
+  </svg>
+</div>
+<ul class="visually-hidden" aria-label="Schedule">
+  @for (row of rows(); track row.job.id) {
+    <li>
+      {{ row.job.name }} runs during
+      @for (segment of row.segments; track segment.start) {
+        ticks {{ segment.start }} to {{ segment.end }}{{ $last ? '.' : ', ' }}
+      }
+    </li>
+  }
+</ul>

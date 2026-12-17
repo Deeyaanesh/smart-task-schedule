@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: minmax(1.5rem, max-content) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.labels {
+  max-width: 7rem;
+  font-weight: 500;
+}
+
+.labels div {
+  display: flex;
+  align-items: center;
+}
+
+.labels span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--line);
+}
+
+.tick {
+  fill: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.planned {
+  fill: var(--job);
+  opacity: 0.2;
+}
+
+.run {
+  fill: var(--job);
+  pointer-events: none;
+}
+
+.wait {
+  fill: var(--control-line);
+  opacity: 0.45;
+}
+
+.playhead {
+  stroke: var(--ink);
+  stroke-width: 2;
+}

@@ -1,0 +1,100 @@
+<main>
+  <div class="title">
+    <div>
+      <h1>Compare algorithms</h1>
+      <p>The same {{ store.jobs().length }} jobs, scheduled in different ways.</p>
+    </div>
+    <div class="controls">
+      <div class="samples" role="group" aria-label="Sample jobs">
+        @for (sample of samples; track sample.name) {
+          <button
+            type="button"
+            [attr.aria-pressed]="store.sample() === sample"
+            (click)="store.loadSample(sample)"
+          >
+            {{ sample.name }}
+          </button>
+        }
+      </div>
+      <div class="quantum">
+        <label for="compare-quantum">Quantum</label>
+        <input
+          id="compare-quantum"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="10000"
+          step="1"
+          [value]="store.settings().quantum"
+          (input)="setQuantum($event)"
+          [attr.aria-invalid]="!store.quantumValid()"
+          [attr.aria-describedby]="store.quantumValid() ? null : 'compare-quantum-error'"
+        />
+      </div>
+    </div>
+  </div>
+  @if (!store.quantumValid()) {
+    <p class="error" id="compare-quantum-error">Enter a whole number from 1 to 10,000.</p>
+  }
+
+  @if (available().length) {
+    <div class="player"><app-player /></div>
+    <div class="runs">
+      @for (run of available(); track run.algorithm) {
+        <section>
+          <h2>{{ run.name }}</h2>
+          <p>
+            <strong>{{ run.result.metrics.averageQueueWait | number: '1.0-2' }}</strong> average
+            wait
+          </p>
+          <app-gantt
+            [jobs]="store.jobs()"
+            [segments]="run.result.segments"
+            [tick]="playback.tick()"
+            [span]="span()"
+          />
+        </section>
+      }
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Algorithm</th>
+            <th scope="col" class="num">Average wait</th>
+            <th scope="col" class="num">Longest wait</th>
+            <th scope="col" class="num">Average turnaround</th>
+            <th scope="col" class="num">Average response</th>
+            <th scope="col" class="num">Total time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (run of available(); track run.algorithm) {
+            <tr>
+              <th scope="row">
+                {{ run.name }}
+                @if (run.result.metrics.averageQueueWait === bestWait()) {
+                  <span class="badge done">Shortest wait</span>
+                }
+              </th>
+              <td class="num">{{ run.result.metrics.averageQueueWait | number: '1.0-2' }}</td>
+              <td class="num">{{ run.result.metrics.maxQueueWait }}</td>
+              <td class="num">{{ run.result.metrics.averageTurnaround | number: '1.0-2' }}</td>
+              <td class="num">{{ run.result.metrics.averageResponse | number: '1.0-2' }}</td>
+              <td class="num">{{ run.result.metrics.makespan }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (missing().length) {
+      <p class="note">No sample result at this quantum for: {{ missing().join(', ') }}.</p>
+    }
+  } @else if (store.quantumValid()) {
+    <p class="message">
+      There are no sample results for these jobs. Choose a sample above. Custom jobs will work once
+      the C# engine is connected.
+    </p>
+  }
+</main>

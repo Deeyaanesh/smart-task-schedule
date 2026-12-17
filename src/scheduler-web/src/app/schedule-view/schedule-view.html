@@ -1,0 +1,203 @@
+<main>
+  <div class="title">
+    <div>
+      <h1>{{ store.sample()?.name ?? 'Custom jobs' }}</h1>
+      <p>{{ store.jobs().length }} {{ store.jobs().length === 1 ? 'job' : 'jobs' }}</p>
+    </div>
+    <button type="button" class="primary" [disabled]="isFull()" (click)="dialog.open()">
+      <app-icon name="plus" />Add job
+    </button>
+  </div>
+
+  <p class="visually-hidden" role="status">
+    @if (store.result(); as result) {
+      Run ready. Average queue wait {{ result.metrics.averageQueueWait | number: '1.0-2' }} ticks.
+    }
+  </p>
+
+  @if (store.result(); as result) {
+    <section class="card" aria-label="Playback">
+      <app-player />
+      <div class="lanes">
+        @for (lane of lanes(); track lane.state) {
+          <div class="lane">
+            <h2>
+              <span class="badge" [class]="lane.state">{{ stateLabels[lane.state] }}</span
+              >{{ lane.jobs.length }}
+            </h2>
+            <ul>
+              @for (item of lane.jobs; track item.job.id) {
+                <li [style.--job]="item.color">
+                  <span class="avatar" aria-hidden="true">{{ item.job.name.slice(0, 1) }}</span>
+                  <span class="name">{{ item.job.name }}</span>
+                  <span class="count">{{ item.completed }}/{{ item.job.duration }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+      <app-gantt [jobs]="store.jobs()" [segments]="result.segments" [tick]="playback.tick()" />
+      <p class="hint">
+        Solid bars have run, faded bars are still to come, and thin lines show waiting.
+      </p>
+    </section>
+  } @else {
+    <p class="card message" role="status">
+      {{
+        store.error() ??
+          (store.jobs().length
+            ? 'Select Run to see the schedule.'
+            : 'Add a job or choose a sample to begin.')
+      }}
+    </p>
+  }
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Job</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="num">Arrival</th>
+          <th scope="col" class="num">Duration</th>
+          <th scope="col" class="num">Weight</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of progress(); track item.job.id) {
+          <tr [style.--job]="item.color">
+            <th scope="row">
+              <span class="avatar" aria-hidden="true">{{ item.job.name.slice(0, 1) }}</span>{{
+                item.job.name
+              }}
+            </th>
+            <td>
+              @if (store.result()) {
+                <span class="badge" [class]="item.state">{{ stateLabels[item.state] }}</span>
+              } @else {
+                <span class="badge">Not run</span>
+              }
+            </td>
+            <td class="num">{{ item.job.arrival }}</td>
+            <td class="num">{{ item.job.duration }}</td>
+            <td class="num">{{ item.job.weight }}</td>
+            <td class="actions">
+              <button
+                type="button"
+                class="icon"
+                [attr.aria-label]="'Edit ' + item.job.name"
+                title="Edit"
+                (click)="dialog.open(item.job)"
+              >
+                <app-icon name="edit" />
+              </button>
+              <button
+                type="button"
+                class="icon"
+                [attr.aria-label]="'Delete ' + item.job.name"
+                title="Delete"
+                (click)="store.removeJob(item.job.id)"
+              >
+                <app-icon name="trash" />
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">No jobs yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<aside aria-label="Run settings and results">
+  <section>
+    <h2>Run settings</h2>
+    <div role="group" aria-labelledby="sample-label">
+      <p class="label" id="sample-label">Sample jobs</p>
+      <div class="samples">
+        @for (sample of samples; track sample.name) {
+          <button
+            type="button"
+            [attr.aria-pressed]="store.sample() === sample"
+            (click)="loadSample(sample)"
+          >
+            {{ sample.name }}
+          </button>
+        }
+      </div>
+    </div>
+    <div>
+      <label for="algorithm">Algorithm</label>
+      <select id="algorithm" (change)="setAlgorithm($event)">
+        @for (algorithm of algorithms; track algorithm.id) {
+          <option [value]="algorithm.id" [selected]="algorithm.id === store.settings().algorithm">
+            {{ algorithm.name }}
+          </option>
+        }
+      </select>
+    </div>
+    @if (store.usesQuantum()) {
+      <div>
+        <label for="quantum">Quantum in ticks</label>
+        <input
+          id="quantum"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="10000"
+          step="1"
+          [value]="store.settings().quantum"
+          (input)="setQuantum($event)"
+          [attr.aria-invalid]="!store.quantumValid()"
+          [attr.aria-describedby]="store.quantumValid() ? null : 'quantum-error'"
+        />
+        @if (!store.quantumValid()) {
+          <p class="error" id="quantum-error">Enter a whole number from 1 to 10,000.</p>
+        }
+      </div>
+    }
+    <button
+      type="button"
+      class="primary run-button"
+      [disabled]="!store.canRun()"
+      (click)="store.run()"
+    >
+      Run
+    </button>
+  </section>
+
+  @if (store.result(); as result) {
+    <section>
+      <h2>Results</h2>
+      <dl>
+        <div class="lead">
+          <dt>Average queue wait</dt>
+          <dd>{{ result.metrics.averageQueueWait | number: '1.0-2' }} <span>ticks</span></dd>
+        </div>
+        <div>
+          <dt>Longest queue wait</dt>
+          <dd>{{ result.metrics.maxQueueWait }}</dd>
+        </div>
+        <div>
+          <dt>Average turnaround</dt>
+          <dd>{{ result.metrics.averageTurnaround | number: '1.0-2' }}</dd>
+        </div>
+        <div>
+          <dt>Average response</dt>
+          <dd>{{ result.metrics.averageResponse | number: '1.0-2' }}</dd>
+        </div>
+        <div>
+          <dt>Total time</dt>
+          <dd>{{ result.metrics.makespan }}</dd>
+        </div>
+      </dl>
+    </section>
+  }
+</aside>
+
+<app-job-dialog #dialog />
